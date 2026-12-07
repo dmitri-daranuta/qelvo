@@ -34,3 +34,4 @@ spl_autoload_register(
 Core\Setup::register();
 Core\Assets::register();
 Blocks\Registration::register();
+Blocks\Exclusions::register();

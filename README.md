@@ -54,6 +54,7 @@ each class's `register()` method, which adds its hooks:
 | `Qelvo\Core\Setup` | `inc/core/class-setup.php` | Translations, theme supports (feed links, post thumbnails, custom logo, HTML5 markup), the `primary` and `footer` menu locations, and the editor stylesheet. |
 | `Qelvo\Core\Assets` | `inc/core/class-assets.php` | Enqueues the compiled global stylesheet, `build/styles/main.css`. |
 | `Qelvo\Blocks\Registration` | `inc/blocks/class-registration.php` | Registers the compiled blocks. |
+| `Qelvo\Blocks\Exclusions` | `inc/blocks/class-exclusions.php` | Hides the blocks and block variations listed in `config/blocks.php` (see "Hide blocks"). |
 
 The autoloader maps the namespace after `Qelvo\` to a folder under `inc/` and
 the class name to a `class-*.php` file, in lower case with underscores turned
@@ -252,6 +253,44 @@ JavaScript, add a `front.ts` and set `"viewScript": "file:./front.js"` in the
 metadata. Frontend scripts should avoid `@wordpress/*` imports: pass
 translated text from PHP instead, as Disclosure Group does.
 
+## Hide blocks
+
+List the blocks and block variations editors should not see in
+`config/blocks.php`:
+
+```php
+return array(
+	'blocks'     => array( 'core/freeform', 'core/verse' ),
+	'variations' => array(
+		'core/embed' => array( 'animoto', 'tumblr' ),
+	),
+);
+```
+
+The values shipped there are examples; change them for each project. Find
+block names in the editor's browser console with `wp.blocks.getBlockTypes()`
+and a block's variations with `wp.blocks.getBlockVariations( 'core/embed' )`.
+The same list hides the theme's own blocks and blocks from plugins.
+
+`Qelvo\Blocks\Exclusions` prints the list before
+`build/editor/exclusions.js`, built from `src/editor/exclusions.ts`. The
+script adds a `blocks.registerBlockType` filter that sets
+`supports.inserter` to `false` on each listed block and removes the listed
+variations. It is queued at priority 1 of `enqueue_block_editor_assets`, ahead
+of the block scripts, and the editor registers core blocks only once the
+page has loaded, so the filter sees every block.
+
+- **Hidden blocks** leave the inserter and the "Transform to" menu. Posts
+  that already contain one still render it on the site and still edit it in
+  Gutenberg, so hiding a block never breaks saved content. The block stays
+  registered; to remove one of the theme's own blocks, delete its folder.
+- **Hidden variations** leave the inserter. A block saved from one still
+  works as the plain block, for example a generic Embed.
+- With an empty list the script is not loaded at all.
+
+This only changes the editor. To stop a block from rendering, unregister it
+or filter its output in PHP.
+
 ## Checks
 
 `npm run typecheck`, `npm run lint:js`, and `npm run lint:css` check the
@@ -365,6 +404,11 @@ PLAYWRIGHT_BROWSERS_PATH=0 npm run test:smoke
   visitor. It also checks that the Disclosure Group works, that its script is
   absent on a page without the block, and that individual Details work with
   JavaScript disabled.
+- `exclusions.spec.cjs` checks that every block in `config/blocks.php` is
+  missing from the inserter and the paragraph "Transform to" menu but still
+  loads as valid in the editor, that the listed variations are gone, and that
+  Paragraph and the YouTube embed are still offered. It is skipped when the
+  list is empty.
 - `alignment.spec.cjs` checks the widths and positions of a paragraph, a wide
   Group and a full Group at a 1440px viewport, the site title's alignment with
   the content column, and the post width on a search listing.

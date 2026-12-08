@@ -46,8 +46,9 @@ server has no build step. Deploy `build/` with the theme and leave
 
 ## PHP structure
 
-`functions.php` registers an autoloader for the `Qelvo` namespace and calls
-each class's `register()` method, which adds its hooks:
+`functions.php` loads `inc/autoload.php`, which registers an autoloader for
+the `Qelvo` namespace, and calls each class's `register()` method, which adds
+its hooks:
 
 | Class | File | Purpose |
 | --- | --- | --- |
@@ -60,8 +61,29 @@ The autoloader maps the namespace after `Qelvo\` to a folder under `inc/` and
 the class name to a `class-*.php` file, in lower case with underscores turned
 into hyphens: `Qelvo\Some_Dir\Some_Class` → `inc/some-dir/class-some-class.php`.
 A new class in the right place needs no `require`; add its `register()` call
-to `functions.php` if it hooks into WordPress. Composer's autoloader is not
-used at runtime, so `vendor/` stays a development dependency.
+to `functions.php` if it hooks into WordPress.
+
+### PHP libraries
+
+The theme itself needs nothing from `vendor/`, so it runs without
+`composer install`. To use a library, add it with Composer:
+
+```sh
+composer require vendor/package
+```
+
+`inc/autoload.php` loads `vendor/autoload.php` whenever it exists, so the
+library's classes are available in the theme without a `require`. Once
+`require` in `composer.json` lists a library, the theme needs `vendor/` on
+every server: run `composer install --no-dev --optimize-autoloader` in your
+deployment pipeline, as you do `npm run build`. `--no-dev` leaves the
+development tools out. Locally, `vendor/` also holds those tools, and their
+autoloaders load too.
+
+WordPress has no dependency isolation: if a plugin bundles another version of
+the same library, whichever loads first wins. For a library that plugins
+commonly bundle, prefix its namespace with a tool such as
+[Strauss](https://github.com/BrianHenryIE/strauss).
 
 ## Templates
 
@@ -307,6 +329,22 @@ composer format:php  # fix what can be fixed automatically
 ```
 
 The rules live in `phpcs.xml.dist`; a local `phpcs.xml` overrides them.
+
+Unit tests are optional. `tests/php/` holds a PHPUnit setup and an example
+test for `Qelvo\Blocks\Exclusions`. Tests run without WordPress: they replace
+the WordPress functions a class calls with
+[Brain Monkey](https://giuseppe-mazzapica.gitbook.io/brain-monkey). Test
+classes live in the `Qelvo\Tests` namespace, one `*Test.php` file per class
+named after it.
+
+```sh
+composer test
+```
+
+If a project does not want unit tests, delete `tests/php/`, drop
+`autoload-dev` and the `test` script from `composer.json`, and remove
+`phpunit/phpunit` and `brain/monkey` with `composer remove --dev`. CI skips the
+tests when `tests/php/` is missing.
 `.editorconfig` sets tabs, LF line endings and final newlines for editors.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main`,
@@ -316,7 +354,7 @@ its older run.
 | Job | What it runs |
 | --- | --- |
 | `assets` | `npm ci`, build, typecheck, JS and CSS lint. |
-| `php` | On PHP 8.3 and 8.4: `composer validate`, `composer install` and `php -l` on every theme PHP file. PHPCS runs once, on 8.3; `PHPCompatibilityWP` with `testVersion 8.3-` already checks every newer version. |
+| `php` | On PHP 8.3 and 8.4: `composer validate`, `composer install` and `php -l` on every theme PHP file, and the unit tests when `tests/php/` exists. PHPCS runs once, on 8.3; `PHPCompatibilityWP` with `testVersion 8.3-` already checks every newer version. |
 | `e2e` | After `assets` passes: the browser tests (see "Browser tests") on wp-env, once with WordPress 6.8 and PHP 8.3 (the minimum supported) and once with the latest WordPress and PHP 8.4. Traces and screenshots are uploaded as an artifact when a run fails. |
 
 ## Translations

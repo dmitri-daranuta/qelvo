@@ -69,6 +69,10 @@ jobs:
       # so the coding standards run once.
       - if: matrix.php == '8.3'
         run: composer lint:php
+      # The unit tests are optional: a project that deletes tests/php/ skips them.
+      - name: Run PHP unit tests
+        if: hashFiles('tests/php/phpunit.xml.dist') != ''
+        run: composer test
 
   e2e:
     name: Browser tests (WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }})

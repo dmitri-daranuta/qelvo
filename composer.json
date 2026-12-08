@@ -20,10 +20,17 @@
 		"php": ">=8.3"
 	},
 	"require-dev": {
+		"brain/monkey": "^2.8",
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
 		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpunit/phpunit": "^12.5",
 		"wp-cli/i18n-command": "^3.1",
 		"wp-coding-standards/wpcs": "^3.1"
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Qelvo\\Tests\\": "tests/php/"
+		}
 	},
 	"config": {
 		"allow-plugins": {
@@ -37,6 +44,7 @@
 	"scripts": {
 		"lint:php": "phpcs",
 		"format:php": "phpcbf",
+		"test": "phpunit -c tests/php/phpunit.xml.dist",
 		"make-pot": "wp i18n make-pot . languages/qelvo.pot --domain=qelvo --exclude=node_modules,vendor,src,tests",
 		"make-mo": "wp i18n make-mo languages",
 		"make-json": "wp i18n make-json languages"

@@ -3,7 +3,7 @@
 	"version": "1.0.0",
 	"private": true,
 	"license": "GPL-2.0-or-later",
-	"description": "A classic WordPress starter theme with one folder per Gutenberg block.",
+	"description": "A classic WordPress starter theme.",
 	"engines": {
 		"node": ">=24.18.0",
 		"npm": ">=11.16.0"
@@ -12,33 +12,23 @@
 		"defaults"
 	],
 	"scripts": {
-		"build": "wp-scripts build --webpack-copy-php --blocks-manifest",
-		"dev": "wp-scripts start --webpack-copy-php --blocks-manifest",
+		"build": "wp-scripts build",
+		"dev": "wp-scripts start",
 		"env:start": "wp-env start",
 		"env:stop": "wp-env stop",
 		"env:clean": "wp-env reset all",
-		"format": "wp-scripts format src tsconfig.json package.json theme.json",
+		"format": "wp-scripts format package.json theme.json",
 		"lint:css": "wp-scripts lint-style \"src/**/*.scss\"",
-		"lint:js": "wp-scripts lint-js src",
-		"typecheck": "tsc --noEmit",
 		"test:smoke": "playwright test --config tests/browser/playwright.config.cjs",
 		"test:e2e": "node tests/browser/run-e2e.cjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
 		"@playwright/test": "1.65.2",
-		"@types/react": "18.3.32",
-		"@wordpress/block-editor": "20.1.0",
-		"@wordpress/blocks": "17.2.0",
 		"@wordpress/env": "12.2.0",
-		"@wordpress/eslint-plugin": "28.2.0",
-		"@wordpress/hooks": "5.2.0",
-		"@wordpress/i18n": "7.2.0",
 		"@wordpress/prettier-config": "5.2.0",
 		"@wordpress/scripts": "37.2.0",
-		"eslint-import-resolver-typescript": "4.4.5",
 		"prettier": "npm:wp-prettier@3.9.6",
-		"typescript": "5.9.3",
 		"webpack-remove-empty-scripts": "1.1.1"
 	},
 	"prettier": "@wordpress/prettier-config",

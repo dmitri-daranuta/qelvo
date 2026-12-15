@@ -4,22 +4,6 @@ const { default: AxeBuilder } = require( '@axe-core/playwright' );
 const wcagTags = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
 
 const pageContent = `
-<!-- wp:qelvo/callout {"message":"A callout for the accessibility test."} /-->
-
-<!-- wp:qelvo/disclosure-group -->
-<div class="wp-block-qelvo-disclosure-group"><!-- wp:details {"summary":"First detail"} -->
-<details class="wp-block-details"><summary>First detail</summary><!-- wp:paragraph -->
-<p>The first answer.</p>
-<!-- /wp:paragraph --></details>
-<!-- /wp:details -->
-
-<!-- wp:details {"summary":"Second detail"} -->
-<details class="wp-block-details"><summary>Second detail</summary><!-- wp:paragraph -->
-<p>The second answer.</p>
-<!-- /wp:paragraph --></details>
-<!-- /wp:details --></div>
-<!-- /wp:qelvo/disclosure-group -->
-
 <!-- wp:pattern {"slug":"qelvo/intro-with-action"} /-->
 
 <!-- wp:paragraph -->
@@ -251,42 +235,6 @@ test( 'passes axe and keyboard checks on the theme views', async ( {
 						`no visible focus on <${ stop.tag }> "${ stop.text }"`
 					).toBe( true );
 				}
-			} );
-
-			await test.step( 'keyboard: Disclosure Group button', async () => {
-				await visitor.goto( '?page_id=' + contentPage.id );
-				const details = visitor.locator(
-					'.wp-block-qelvo-disclosure-group > details'
-				);
-				let reached = false;
-				for ( let index = 0; index < 30 && ! reached; index++ ) {
-					await visitor.keyboard.press( 'Tab' );
-					const focus = await describeFocus( visitor );
-					reached = focus?.text === 'Expand all details';
-				}
-				expect( reached, 'Tab reaches "Expand all details"' ).toBe(
-					true
-				);
-
-				await visitor.keyboard.press( 'Enter' );
-				await expect(
-					details.and( visitor.locator( '[open]' ) )
-				).toHaveCount( 2 );
-				await expect(
-					visitor.getByRole( 'button', {
-						name: 'Collapse all details',
-					} )
-				).toBeFocused();
-
-				await visitor.keyboard.press( 'Space' );
-				await expect(
-					details.and( visitor.locator( '[open]' ) )
-				).toHaveCount( 0 );
-				await expect(
-					visitor.getByRole( 'button', {
-						name: 'Expand all details',
-					} )
-				).toBeFocused();
 			} );
 		} finally {
 			await context.close();

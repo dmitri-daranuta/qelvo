@@ -7,16 +7,15 @@ classes in `inc/` load the compiled files:
 
 | Source | Built to | Loaded by |
 | --- | --- | --- |
-| `src/blocks/<slug>/` | `build/blocks/<slug>/` and `build/blocks-manifest.php` | `Qelvo\Blocks\Registration`, on `init` |
 | `src/styles/main.scss` | `build/styles/main.css` and `main-rtl.css` | `Qelvo\Core\Assets`, on the frontend |
 | `src/styles/editor.scss` | `build/styles/editor.css` | `Qelvo\Core\Setup`, with `add_editor_style()` |
-| `src/editor/exclusions.ts` | `build/editor/exclusions.js` | `Qelvo\Blocks\Exclusions`, in the block editor |
 
-Blocks are found through their `block.json` files; [Blocks](blocks.md#build-and-registration)
-describes that step. [`webpack.config.js`](../webpack.config.js) adds the two
-style entries and the exclusions script to the default `@wordpress/scripts`
-config, and removes the empty `.js` files webpack would otherwise emit for the
-style entries.
+[`webpack.config.js`](../webpack.config.js) adds the two style entries to the
+default `@wordpress/scripts` config, and removes the empty `.js` files webpack
+would otherwise emit for them. The default config also looks for a
+`src/index.js` entry; the theme has none, so the build prints
+`No entry file discovered in the "src" directory.` and carries on. Add that
+file if the theme ever needs a script.
 
 ## PHP structure
 
@@ -28,8 +27,6 @@ class's `register()` method, which adds its hooks:
 | --- | --- | --- |
 | `Qelvo\Core\Setup` | [`inc/core/class-setup.php`](../inc/core/class-setup.php) | Translations, theme supports (feed links, post thumbnails, custom logo, HTML5 markup), the `primary` and `footer` menu locations, and the editor stylesheet. |
 | `Qelvo\Core\Assets` | [`inc/core/class-assets.php`](../inc/core/class-assets.php) | Enqueues the compiled global stylesheet, `build/styles/main.css`. |
-| `Qelvo\Blocks\Registration` | [`inc/blocks/class-registration.php`](../inc/blocks/class-registration.php) | Registers the compiled blocks. |
-| `Qelvo\Blocks\Exclusions` | [`inc/blocks/class-exclusions.php`](../inc/blocks/class-exclusions.php) | Hides the blocks and block variations listed in `config/blocks.php` (see [Hide blocks](blocks.md#hide-blocks)). |
 
 The autoloader maps the namespace after `Qelvo\` to a folder under `inc/` and
 the class name to a `class-*.php` file, in lower case with underscores turned

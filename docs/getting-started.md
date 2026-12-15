@@ -1,7 +1,9 @@
 # Getting started
 
-Qelvo is a standalone classic WordPress theme that keeps each Gutenberg block
-in its own folder. It requires WordPress 6.8+ and PHP 8.3+.
+Qelvo is a standalone classic WordPress starter theme. It requires WordPress
+6.8+ and PHP 8.3+. Custom blocks go in a plugin, such as one made from
+[Qelvo Blocks](https://github.com/dmitri-daranuta/qelvo-blocks); see
+[Patterns and blocks](patterns.md).
 
 ## Create a theme
 
@@ -24,15 +26,13 @@ Point `Update URI` at your project's repository. It stops WordPress from
 offering a wordpress.org theme with the same folder name as an update that
 would overwrite yours.
 
-Nothing else needs renaming: PHP code lives in the `Qelvo` namespace, blocks
-use the `qelvo/` namespace, and strings use the `qelvo` text domain. If you
-want project-specific identifiers, change them before any content is saved,
-because block names are stored in post content.
+Nothing else needs renaming: PHP code lives in the `Qelvo` namespace, patterns
+use the `qelvo/` prefix, and strings use the `qelvo` text domain.
 
 ## Build and activate
 
 The repository does not include `build/`, so build the theme once before
-activating it. Until then WordPress loads the theme without its custom blocks.
+activating it. Until then WordPress loads the theme without its global styles.
 
 Use Node 24 (`nvm use`) and run these commands from the theme directory:
 
@@ -41,9 +41,8 @@ npm ci
 npm run build
 ```
 
-Activate Qelvo under Appearance → Themes on a development site. Insert
-Callout in Gutenberg, enter a message, and preview the page. The example saves
-its message as a block attribute and renders it in PHP.
+Activate Qelvo under Appearance → Themes on a development site. Insert the
+Intro with action pattern in Gutenberg and preview the page.
 
 `npm run dev` rebuilds on every change. `build/` is generated and ignored by
 Git; [Deploy](deploy.md) explains how to get it onto a server.

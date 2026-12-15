@@ -34,8 +34,8 @@ in listings are `<h2>`, as are the comments headings.
 
 ## Styles
 
-Global styles are written in SCSS under `src/styles/` and built with the
-blocks by `npm run build` and `npm run dev`:
+Global styles are written in SCSS under `src/styles/` and built by
+`npm run build` and `npm run dev`:
 
 ```text
 src/styles/
@@ -68,8 +68,9 @@ because PHP-rendered components don't appear in the editor.
 | Breakpoints, mixins | `src/styles/abstracts/`. SCSS variables are fine here: `theme.json` has no breakpoints and `var()` doesn't work in media queries. |
 | HTML element styles | `src/styles/base/` |
 | PHP-rendered parts (header, footer, nav) | `src/styles/components/` |
-| Anything that belongs to one block | `src/blocks/<slug>/style.scss`, never the global files |
-| Editor-only rules | The block's `admin.scss`, or `src/styles/editor.scss` for global ones |
+| Changes to a core block's look | `theme.json` (`styles.blocks`) when it can express them, otherwise a partial in `src/styles/` |
+| Editor-only rules | `src/styles/editor.scss` |
+| A custom block's own styles | The plugin that registers the block, never the theme (see [Patterns and blocks](patterns.md#custom-blocks)) |
 
 PHP-rendered components use BEM class names with a `qelvo-` prefix, such as
 `.qelvo-header`, `.qelvo-header__nav` and `.qelvo-footer__info`; never
@@ -79,18 +80,20 @@ generic names like `.header` or `.menu`. Both menus share `.qelvo-nav` and
 use for labels meant only for screen readers.
 
 Files in `abstracts/` must never output CSS, because every file that uses them
-would get its own copy. Blocks can use them, for example in
-`src/blocks/callout/style.scss`:
+would get its own copy. A partial uses them with `@use`:
 
 ```scss
-@use "../../styles/abstracts/breakpoints" as *;
+@use "../abstracts/breakpoints" as *;
 
-.wp-block-qelvo-callout {
-	@include from(lg) {
-		padding-inline-start: var(--wp--preset--spacing--50);
+.qelvo-header__inner {
+	@include from(md) {
+		justify-content: space-between;
 	}
 }
 ```
+
+Qelvo Blocks keeps a copy of `_breakpoints.scss` for its blocks; change both
+when a project uses the two together.
 
 Add a new partial to the matching folder and `@use` it from `main.scss`
 (and from `editor.scss` if it is a base style). `npm run lint:css` checks
@@ -109,7 +112,7 @@ presets through their CSS variables; `theme.json` styles use the
 | Color | `base`, `surface`, `contrast`, `muted`, `accent`, `accent-contrast` | `var(--wp--preset--color--accent)` | Page background and text, links, buttons, captions, the skip link |
 | Font family | `system-sans`, `monospace` | `var(--wp--preset--font-family--system-sans)` | Body and headings; code, Code and Preformatted blocks |
 | Font size | `small`, `medium`, `large`, `x-large`, `xx-large` | `var(--wp--preset--font-size--small)` | Body (`medium`), `h1`–`h6`, captions, `<small>`, site title, footer |
-| Spacing | `20`, `30`, `40`, `50`, `60`, `70`, `80` | `var(--wp--preset--spacing--40)` | Page inset (`40`), button padding, header, menus, footer, Callout, skip link |
+| Spacing | `20`, `30`, `40`, `50`, `60`, `70`, `80` | `var(--wp--preset--spacing--40)` | Page inset (`40`), button padding, header, menus, footer, skip link |
 
 The colors are neutral placeholders. Every text and background pair the
 theme uses meets WCAG 2.2 AA: `contrast` on `base` 17.7:1, `muted` on `base`
@@ -188,14 +191,9 @@ inside it get the content width, `alignwide` blocks the wide width and
 constrains each post to the content width. The header uses the same classes,
 so the site title lines up with the content column.
 
-Callout inherits typography and text color, and uses the same spacing preset
-for its inset. Its leading border and paragraph spacing belong to the block;
-its editor-only minimum height keeps an empty message editable.
-
-The pattern and Disclosure Group use native block markup. Core owns the
-Group layout, Details appearance, and button styling. The Disclosure Group
-uses the existing `wp-element-button` class for its frontend button and
-adds no stylesheet.
+The pattern uses native block markup. Core owns the Group layout and button
+styling. Blocks from Qelvo Blocks read this theme's presets through their
+CSS variables, so they follow the tokens above without any theme CSS.
 
 `header.php` starts with a "Skip to content" link to `#main`. Its styles live
 in `src/styles/components/_skip-link.scss` and reach the frontend through

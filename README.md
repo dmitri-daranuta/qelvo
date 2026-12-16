@@ -1,15 +1,17 @@
 # Qelvo
 
-A standalone classic WordPress starter theme. Custom blocks live in its
+A standalone WordPress block starter theme. Custom blocks live in its
 companion starter plugin, [Qelvo Blocks](https://github.com/dmitri-daranuta/qelvo-blocks);
 each works without the other.
 
 ## Features
 
+- Block templates and parts that editors can also change in the Site Editor,
+  with one `<h1>` per page ([Theme](docs/theme.md#templates)).
 - Colors, fonts, font sizes and spacing come from `theme.json`, and core's
   default presets are hidden from the editor ([Theme](docs/theme.md#design-tokens)).
-- Global SCSS is split into `abstracts/`, `base/` and `components/`
-  ([Theme](docs/theme.md#styles)).
+- Global SCSS for what `theme.json` cannot express, split into `abstracts/`,
+  `base/` and `components/` ([Theme](docs/theme.md#styles)).
 - Patterns use core blocks only, so content survives a theme change
   ([Patterns and blocks](docs/patterns.md)).
 - Composer libraries load when `vendor/` exists

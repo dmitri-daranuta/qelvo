@@ -1,7 +1,8 @@
 @use "../abstracts/mixins" as *;
 
 // Core's class for text meant for screen readers only, used by the search
-// form label, pagination and comment headings. Classic themes style it.
+// block label, pagination and the skip link. Core prints these rules only
+// when a block that needs them is on the page; this keeps them everywhere.
 .screen-reader-text:not(:focus) {
 
 	@include visually-hidden;

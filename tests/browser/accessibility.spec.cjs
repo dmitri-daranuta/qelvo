@@ -118,6 +118,17 @@ test( 'passes axe and keyboard checks on the theme views', async ( {
 			return item;
 		};
 
+		// A menu of its own for the header's Navigation block, which shows the
+		// most recently published one. Without any, core falls back to a list
+		// of pages that WordPress 7.2 nests as <ul> inside <ul>.
+		await createItem( 'navigation', {
+			title: 'Qelvo accessibility menu ' + stamp,
+			content: `<!-- wp:navigation-link ${ JSON.stringify( {
+				label: 'Qelvo accessibility link',
+				url: new URL( '?qelvo-a11y-menu', baseURL ).href,
+				kind: 'custom',
+			} ) } /-->`,
+		} );
 		const contentPage = await createItem( 'pages', {
 			title: 'Qelvo accessibility ' + stamp,
 			content: pageContent,
@@ -198,14 +209,17 @@ test( 'passes axe and keyboard checks on the theme views', async ( {
 					skip.viewport.height
 				);
 
+				// The link targets <main>, which is not focusable, so the browser
+				// moves the start of the tab order there instead of the focus.
 				await visitor.keyboard.press( 'Enter' );
-				await expect
-					.poll( () =>
-						visitor.evaluate(
-							() => document.querySelector( ':focus' )?.id
-						)
-					)
-					.toBe( 'main' );
+				await expect( visitor ).toHaveURL( /#.+$/ );
+				await visitor.keyboard.press( 'Tab' );
+				expect(
+					await visitor.evaluate(
+						() => !! document.querySelector( 'main :focus' )
+					),
+					'Tab after the skip link focuses an element inside <main>'
+				).toBe( true );
 			} );
 
 			await test.step( 'keyboard: focus is visible on every stop', async () => {

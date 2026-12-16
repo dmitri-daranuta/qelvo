@@ -1,27 +1,49 @@
 # Theme
 
+Qelvo is a block theme: its templates are block markup that editors can also
+change in the Site Editor (Appearance → Editor).
+
 ## Templates
 
 | File | Purpose |
 | --- | --- |
-| [`header.php`](../header.php) | Skip link, site logo or name, and the primary menu. |
-| [`footer.php`](../footer.php) | Footer menu and the © site info line. |
-| [`index.php`](../index.php) | Every view except 404: singular entries, the blog index, archives and search results. It prints the archive or search heading, then the loop. |
-| [`template-parts/content.php`](../template-parts/content.php) | One post: the full entry with its thumbnail and comments on singular views, a summary (thumbnail, title link, date, excerpt) in listings. |
-| [`template-parts/content-none.php`](../template-parts/content-none.php) | The "nothing found" message, with a search form on search results. |
-| [`404.php`](../404.php) | Page not found, with a search form. |
-| [`comments.php`](../comments.php) | Comment list, pagination and form, loaded by `comments_template()`. |
+| [`templates/index.html`](../templates/index.html) | Every listing: the blog index, the posts page, archives and search results. It prints the view's heading, then a Query Loop with each post's featured image, title link, date and excerpt, pagination, and a "nothing found" message with a search form. |
+| [`templates/singular.html`](../templates/singular.html) | Single posts and pages: title, featured image, content, page links and comments. |
+| [`templates/404.html`](../templates/404.html) | Page not found, with a search form. |
+| [`parts/header.html`](../parts/header.html) | Site title and the primary navigation. |
+| [`parts/footer.html`](../parts/footer.html) | The © line. |
 
-Archives, search and singular views differ from each other only in their
-heading and in how one post is shown, so `index.php` and the template parts
-cover them without `archive.php`, `search.php` or `singular.php`. Add one of
-those when a view needs markup of its own, and reuse the template parts in it.
+`theme.json` declares the two parts under `templateParts`, so the Site
+Editor lists them in the Header and Footer areas.
+
+Listings differ only in their heading, so `index.html` covers them all: each
+heading block prints only on its own view. Add `archive.html`, `search.html`,
+`single.html` or `page.html` when a view needs markup of its own; WordPress
+picks the most specific template that exists.
+
+### Text in templates
+
+`.html` files cannot hold translatable strings, so text lives in patterns
+that the templates and parts insert with the Pattern block:
+
+| Pattern | Used by | Holds |
+| --- | --- | --- |
+| [`patterns/header.php`](../patterns/header.php) | `parts/header.html` | The site title and the Navigation block, with its "Primary menu" label |
+| [`patterns/footer.php`](../patterns/footer.php) | `parts/footer.html` | The © line with the current year and site name |
+| [`patterns/hidden-404.php`](../patterns/hidden-404.php) | `templates/404.html` | The 404 heading, message and search form |
+| [`patterns/hidden-no-results.php`](../patterns/hidden-no-results.php) | `templates/index.html` | The "nothing found" message and search form |
+
+They set `Inserter: no`, so editors don't see them in the inserter. A
+template with no text of its own, like `singular.html`, holds its blocks
+directly.
 
 ### Menus
 
-Menus print one level of links. Submenus need a disclosure toggle, which
-needs JavaScript the theme doesn't ship yet. A menu location with no menu
-assigned prints no `<nav>` element.
+The header's Navigation block has no menu of its own. It shows the most
+recently published navigation menu, which editors create and edit in the
+Site Editor under Navigation; with none, WordPress creates one that lists the
+site's pages. Submenus work and open with a button; on narrow screens the
+menu collapses behind a menu button. There are no menu locations.
 
 ### Headings
 
@@ -29,13 +51,32 @@ Every page has exactly one `<h1>`. Singular views use the post or page title,
 archives the archive title, search results the search heading, the 404 page
 "Page not found", and a separate posts page its page title. The front page
 that lists the latest posts has no title of its own, so only there the site
-name in the header is the `<h1>`; everywhere else it is a `<p>`. Post titles
-in listings are `<h2>`, as are the comments headings.
+title in the header is the `<h1>`; everywhere else it is a `<p>`. Post titles
+in listings are `<h2>`, as is the comments heading.
+
+Two of these need PHP, in [`Qelvo\Core\Templates`](../inc/core/class-templates.php):
+
+- The header's Site Title block has the class `qelvo-header__title` and level
+  0 (a `<p>`); the class raises it to an `<h1>` on the front page that lists
+  posts.
+- WordPress has no block for the posts page title. `index.html` holds a
+  Heading bound to the `qelvo/posts-page-title` block bindings source, which
+  prints the title on the posts page and nothing on other views.
+
+The same class adds page links after the content of a post split with the
+Page Break block, which the Post Content block leaves out.
+
+### Skip link
+
+WordPress adds a "Skip to content" link before the header of every block
+template and styles it. It points at `<main>`, which each template sets with
+the Group block's `tagName`.
 
 ## Styles
 
-Global styles are written in SCSS under `src/styles/` and built by
-`npm run build` and `npm run dev`:
+Most styling is in `theme.json` and in the block attributes of the templates,
+parts and patterns. Global SCSS under `src/styles/` holds only the base rules
+`theme.json` cannot express. `npm run build` and `npm run dev` compile it:
 
 ```text
 src/styles/
@@ -45,13 +86,8 @@ src/styles/
 ├── base/             # HTML element styles
 │   ├── _media.scss
 │   └── _typography.scss
-├── components/       # parts rendered by PHP templates
-│   ├── _footer.scss
-│   ├── _header.scss
-│   ├── _nav.scss
-│   ├── _root-padding.scss
-│   ├── _screen-reader-text.scss
-│   └── _skip-link.scss
+├── components/       # rules for core classes and theme components
+│   └── _screen-reader-text.scss
 ├── main.scss         # frontend entry → build/styles/main.css
 └── editor.scss       # editor entry → build/styles/editor.css
 ```
@@ -59,25 +95,25 @@ src/styles/
 `Qelvo\Core\Assets` enqueues `build/styles/main.css` (and `main-rtl.css` for
 right-to-left languages) on the frontend. `Qelvo\Core\Setup` loads
 `build/styles/editor.css` into the editor canvas with `add_editor_style()`,
-so the editor gets the same base styles. `editor.scss` uses `base/` only,
-because PHP-rendered components don't appear in the editor.
+so the editors, the Site Editor included, get the same base styles.
 
 | What | Where |
 | --- | --- |
 | Design tokens: colors, fonts, sizes, spacing | `theme.json`, used in SCSS as `var(--wp--preset--…)` |
+| A core block's look everywhere | `theme.json` (`styles.blocks`), for example the site title's size |
+| One instance's look, such as the footer's font size | That block's attributes in the template, part or pattern |
+| Layout: widths, flex rows, gaps | Group block layout settings in the template, part or pattern |
 | Breakpoints, mixins | `src/styles/abstracts/`. SCSS variables are fine here: `theme.json` has no breakpoints and `var()` doesn't work in media queries. |
 | HTML element styles | `src/styles/base/` |
-| PHP-rendered parts (header, footer, nav) | `src/styles/components/` |
-| Changes to a core block's look | `theme.json` (`styles.blocks`) when it can express them, otherwise a partial in `src/styles/` |
+| Rules a block setting cannot express | A partial in `src/styles/components/`, targeting a `qelvo-` class set on the block |
 | Editor-only rules | `src/styles/editor.scss` |
 | A custom block's own styles | The plugin that registers the block, never the theme (see [Patterns and blocks](patterns.md#custom-blocks)) |
 
-PHP-rendered components use BEM class names with a `qelvo-` prefix, such as
-`.qelvo-header`, `.qelvo-header__nav` and `.qelvo-footer__info`; never
-generic names like `.header` or `.menu`. Both menus share `.qelvo-nav` and
-`.qelvo-nav__list`. `_screen-reader-text.scss` styles core's
-`.screen-reader-text` class, which the search form, pagination and comments
-use for labels meant only for screen readers.
+Theme classes set on blocks use BEM names with a `qelvo-` prefix, such as
+`.qelvo-header`, `.qelvo-header__inner` and `.qelvo-footer`; never generic
+names like `.header` or `.menu`. `_screen-reader-text.scss` styles core's
+`.screen-reader-text` class on every page; core prints those rules only
+alongside some of its blocks.
 
 Files in `abstracts/` must never output CSS, because every file that uses them
 would get its own copy. A partial uses them with `@use`:
@@ -87,7 +123,7 @@ would get its own copy. A partial uses them with `@use`:
 
 .qelvo-header__inner {
 	@include from(md) {
-		justify-content: space-between;
+		flex-wrap: nowrap;
 	}
 }
 ```
@@ -96,8 +132,8 @@ Qelvo Blocks keeps a copy of `_breakpoints.scss` for its blocks; change both
 when a project uses the two together.
 
 Add a new partial to the matching folder and `@use` it from `main.scss`
-(and from `editor.scss` if it is a base style). `npm run lint:css` checks
-every `.scss` file under `src/`.
+(and from `editor.scss` if the editor needs it too). `npm run lint:css`
+checks every `.scss` file under `src/`.
 
 ## Design tokens
 
@@ -109,10 +145,10 @@ presets through their CSS variables; `theme.json` styles use the
 
 | Preset | Slugs | CSS variable example | Used in |
 | --- | --- | --- | --- |
-| Color | `base`, `surface`, `contrast`, `muted`, `accent`, `accent-contrast` | `var(--wp--preset--color--accent)` | Page background and text, links, buttons, captions, the skip link |
+| Color | `base`, `surface`, `contrast`, `muted`, `accent`, `accent-contrast` | `var(--wp--preset--color--accent)` | Page background and text, links, buttons, captions |
 | Font family | `system-sans`, `monospace` | `var(--wp--preset--font-family--system-sans)` | Body and headings; code, Code and Preformatted blocks |
-| Font size | `small`, `medium`, `large`, `x-large`, `xx-large` | `var(--wp--preset--font-size--small)` | Body (`medium`), `h1`–`h6`, captions, `<small>`, site title, footer |
-| Spacing | `20`, `30`, `40`, `50`, `60`, `70`, `80` | `var(--wp--preset--spacing--40)` | Page inset (`40`), button padding, header, menus, footer, skip link |
+| Font size | `small`, `medium`, `large`, `x-large`, `xx-large` | `var(--wp--preset--font-size--small)` | Body (`medium`), `h1`–`h6`, captions, `<small>`, site title (`large`), footer and post dates (`small`) |
+| Spacing | `20`, `30`, `40`, `50`, `60`, `70`, `80` | `var(--wp--preset--spacing--40)` | Page inset (`40`), button padding, space above `<main>` (`50`) and the footer (`60`) |
 
 The colors are neutral placeholders. Every text and background pair the
 theme uses meets WCAG 2.2 AA: `contrast` on `base` 17.7:1, `muted` on `base`
@@ -166,7 +202,7 @@ Put a WOFF2 file in the theme, for example
 
 Then point `styles.typography.fontFamily` (or a heading's) at
 `var:preset|font-family|inter`. WordPress prints the `@font-face` rules in
-`<head>` for classic themes too, resolving `file:./` to the theme folder.
+`<head>`, resolving `file:./` to the theme folder.
 Ship only the weights and styles the design uses: one variable file, or a
 regular and a bold file. `font-display: swap` shows the fallback font until
 the file loads instead of hiding the text.
@@ -175,29 +211,29 @@ the file loads instead of hiding the text.
 
 `theme.json` owns the theme's design tokens (see [Design tokens](#design-tokens)),
 its content and wide widths (42rem and 72rem), and the page inset, which uses
-the `40` spacing preset. It turns on `useRootPaddingAwareAlignments`, so core
-applies the side inset to elements with the `has-global-padding` class
-instead of `body`, and full-width blocks reach the viewport edges with
-negative margins while their content keeps the inset. Core moves the top and
-bottom inset to `.wp-site-blocks`, a wrapper only block themes render, so
-`src/styles/components/_root-padding.scss` puts it back on `body` using
-core's `--wp--style--root--padding-*` properties.
+the `40` spacing preset. It turns on `useRootPaddingAwareAlignments`: core
+puts the top and bottom inset on `.wp-site-blocks`, the wrapper around every
+block template, and the side inset on blocks with a constrained layout at the
+top level, which get the `has-global-padding` class. Full-width blocks reach
+the viewport edges with negative margins while their content keeps the inset.
 
-The templates put `is-layout-constrained has-global-padding` on the element
-that directly wraps the content. On a single post or page that is the
-`<article>` around the title, `the_content()` and the page links, so blocks
-inside it get the content width, `alignwide` blocks the wide width and
-`alignfull` blocks the full viewport width. On listings it is `<main>`, which
-constrains each post to the content width. The header uses the same classes,
-so the site title lines up with the content column.
+Each template's `<main>` is a Group with a constrained layout, so its blocks
+get the content width. On singular views the Post Content block is full width
+with a constrained layout of its own, so blocks inside a post get the content
+width, `alignwide` blocks the wide width and `alignfull` blocks the full
+viewport width. The header and footer use the same layout, so the site title
+lines up with the content column.
 
-The pattern uses native block markup. Core owns the Group layout and button
-styling. Blocks from Qelvo Blocks read this theme's presets through their
-CSS variables, so they follow the tokens above without any theme CSS.
+The patterns use native block markup. Core owns the Group layout, navigation,
+comments and button styling. Blocks from Qelvo Blocks read this theme's
+presets through their CSS variables, so they follow the tokens above without
+any theme CSS. `style.css` holds only the theme header and is not enqueued.
 
-`header.php` starts with a "Skip to content" link to `#main`. Its styles live
-in `src/styles/components/_skip-link.scss` and reach the frontend through
-`build/styles/main.css`: hidden until it receives keyboard focus, then shown
-at the top of the page. (WordPress prints `theme.json` custom CSS only for
-block themes, so it can't hold these rules.) `style.css` holds only the theme
-header and is not enqueued.
+## Changes made in the Site Editor
+
+Saving a template or part in the Site Editor stores a copy in the database,
+and WordPress uses that copy instead of the file from then on. Later changes
+to the file don't reach that site until the copy is reset with
+"Reset" in the Site Editor; [Deploy](deploy.md#templates-saved-in-the-database)
+shows how to find such copies. Keep the theme's files as the source of truth
+and make lasting changes there.

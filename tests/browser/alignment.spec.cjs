@@ -63,23 +63,22 @@ test( 'lays out content, wide and full aligned blocks on the frontend', async ( 
 				visitor.getByRole( 'heading', { name: title, exact: true } )
 			).toBeVisible();
 
-			// The article carries .has-global-padding, so its computed padding
-			// is the root padding resolved to pixels.
+			// <main> carries .has-global-padding, so its computed padding is
+			// the root padding resolved to pixels.
 			const { rem, viewportWidth, rootPadding } = await visitor.evaluate(
-				( id ) => {
+				() => {
 					const root = window.getComputedStyle(
 						document.documentElement
 					);
-					const article = window.getComputedStyle(
-						document.getElementById( 'post-' + id )
+					const main = window.getComputedStyle(
+						document.querySelector( 'main' )
 					);
 					return {
 						rem: parseFloat( root.fontSize ),
 						viewportWidth: document.documentElement.clientWidth,
-						rootPadding: parseFloat( article.paddingLeft ),
+						rootPadding: parseFloat( main.paddingLeft ),
 					};
-				},
-				pageId
+				}
 			);
 
 			const normal = await visitor
@@ -145,7 +144,7 @@ test( 'lays out content, wide and full aligned blocks on the frontend', async ( 
 			// Listings still constrain each post to the content width.
 			await visitor.goto( '?s=' + encodeURIComponent( title ) );
 			const listed = await visitor
-				.locator( '#post-' + pageId )
+				.locator( '.wp-block-post.post-' + pageId )
 				.boundingBox();
 			expect( Math.abs( listed.width - 42 * rem ) ).toBeLessThanOrEqual(
 				tolerance

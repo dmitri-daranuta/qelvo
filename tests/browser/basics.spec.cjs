@@ -12,7 +12,7 @@ async function expectPageStructure( page ) {
 	await expect( page.getByRole( 'contentinfo' ) ).toHaveCount( 1 );
 }
 
-test( 'renders menus, the 404 and search views, and comments', async ( {
+test( 'renders the menu, the 404 and search views, and comments', async ( {
 	baseURL,
 	browser,
 	page,
@@ -50,17 +50,18 @@ test( 'renders menus, the 404 and search views, and comments', async ( {
 	let postId;
 
 	try {
-		const menu = await rest( 'POST', '/wp/v2/menus', {
-			name: 'Qelvo test menu ' + stamp,
-			locations: [ 'primary' ],
-		} );
-		menuId = menu.id;
-		await rest( 'POST', '/wp/v2/menu-items', {
-			title: linkText,
-			url: new URL( '?qelvo-menu-test', baseURL ).href,
-			menus: menuId,
+		// With no menu of its own, the header's Navigation block shows the
+		// most recently published navigation menu.
+		const menu = await rest( 'POST', '/wp/v2/navigation', {
+			title: 'Qelvo test menu ' + stamp,
+			content: `<!-- wp:navigation-link ${ JSON.stringify( {
+				label: linkText,
+				url: new URL( '?qelvo-menu-test', baseURL ).href,
+				kind: 'custom',
+			} ) } /-->`,
 			status: 'publish',
 		} );
+		menuId = menu.id;
 
 		const post = await rest( 'POST', '/wp/v2/posts', {
 			title: 'Qelvo comments ' + stamp,
@@ -82,18 +83,6 @@ test( 'renders menus, the 404 and search views, and comments', async ( {
 			await expect(
 				primary.getByRole( 'link', { name: linkText } )
 			).toBeVisible();
-			await expectPageStructure( visitor );
-
-			// Unassigned menus print no <nav>.
-			await rest( 'DELETE', '/wp/v2/menus/' + menuId + '&force=true' );
-			menuId = undefined;
-			await visitor.reload();
-			await expect( visitor.locator( '.qelvo-header nav' ) ).toHaveCount(
-				0
-			);
-			await expect(
-				visitor.getByRole( 'navigation', { name: 'Primary menu' } )
-			).toHaveCount( 0 );
 			await expectPageStructure( visitor );
 
 			// 404. A query for a missing post reaches WordPress with plain and
@@ -118,9 +107,7 @@ test( 'renders menus, the 404 and search views, and comments', async ( {
 			await expect(
 				visitor.getByRole( 'heading', { level: 1 } )
 			).toContainText( term );
-			await expect(
-				visitor.getByText( 'Nothing matched your search.' )
-			).toBeVisible();
+			await expect( visitor.getByText( 'Nothing found.' ) ).toBeVisible();
 			await expect(
 				visitor.getByRole( 'main' ).getByRole( 'search' )
 			).toBeVisible();
@@ -152,7 +139,10 @@ test( 'renders menus, the 404 and search views, and comments', async ( {
 		}
 	} finally {
 		if ( menuId ) {
-			await rest( 'DELETE', '/wp/v2/menus/' + menuId + '&force=true' );
+			await rest(
+				'DELETE',
+				'/wp/v2/navigation/' + menuId + '&force=true'
+			);
 		}
 		if ( postId ) {
 			await rest( 'DELETE', '/wp/v2/posts/' + postId + '&force=true' );

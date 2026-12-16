@@ -1,9 +1,6 @@
-// Frontend entry: compiled to build/styles/main.css.
+// Frontend entry: compiled to build/styles/main.css. Layout comes from
+// theme.json and the blocks in templates/, parts/ and patterns/; this holds
+// the base rules theme.json cannot express.
 @use "base/media";
 @use "base/typography";
-@use "components/root-padding";
 @use "components/screen-reader-text";
-@use "components/skip-link";
-@use "components/header";
-@use "components/nav";
-@use "components/footer";

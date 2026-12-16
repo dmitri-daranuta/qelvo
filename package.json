@@ -25,9 +25,9 @@
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
 		"@playwright/test": "1.65.2",
-		"@wordpress/env": "12.2.0",
-		"@wordpress/prettier-config": "5.2.0",
-		"@wordpress/scripts": "37.2.0",
+		"@wordpress/env": "12.3.0",
+		"@wordpress/prettier-config": "5.3.0",
+		"@wordpress/scripts": "37.3.0",
 		"prettier": "npm:wp-prettier@3.9.6",
 		"webpack-remove-empty-scripts": "1.1.1"
 	},

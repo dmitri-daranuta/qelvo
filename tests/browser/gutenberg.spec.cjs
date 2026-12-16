@@ -1,8 +1,6 @@
 const { expect, test } = require( '@playwright/test' );
 
-const disclosureScript = 'script[src*="/blocks/disclosure-group/front.js"]';
-
-test( 'authors in Gutenberg and loads the disclosure script only where used', async ( {
+test( 'inserts the theme pattern in Gutenberg and publishes it', async ( {
 	baseURL,
 	browser,
 	page,
@@ -25,11 +23,9 @@ test( 'authors in Gutenberg and loads the disclosure script only where used', as
 	const postId = await page.evaluate( () =>
 		window.wp.data.select( 'core/editor' ).getCurrentPostId()
 	);
-	const postIds = [ postId ];
 
 	try {
 		const title = 'Qelvo smoke ' + Date.now();
-		const message = 'Saved from the Gutenberg iframe.';
 		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 		await expect( canvas.locator( 'body' ) ).toBeVisible();
 		// Turn the welcome guide off through preferences instead of racing its
@@ -57,42 +53,19 @@ test( 'authors in Gutenberg and loads the disclosure script only where used', as
 				);
 			}
 			data.dispatch( 'core/editor' ).editPost( { title: postTitle } );
-			data.dispatch( 'core/block-editor' ).insertBlocks( [
-				...blocks.parse( pattern.content ),
-				blocks.createBlock( 'qelvo/callout' ),
-				blocks.createBlock( 'qelvo/disclosure-group' ),
-			] );
+			data.dispatch( 'core/block-editor' ).insertBlocks(
+				blocks.parse( pattern.content )
+			);
 		}, title );
 
-		const callout = canvas.getByLabel( 'Callout message' );
-		const details = '.wp-block-qelvo-disclosure-group > details';
 		await expect(
 			canvas.getByText( 'Explore the site', { exact: true } )
 		).toBeVisible();
-		await expect( canvas.locator( details ) ).toHaveCount( 2 );
-		await expect(
-			canvas.getByRole( 'button', { name: 'Expand all details' } )
-		).toHaveCount( 0 );
-		await callout.fill( message );
 		await page.evaluate( async () => {
 			const editor = window.wp.data.dispatch( 'core/editor' );
 			editor.editPost( { status: 'publish' } );
 			await editor.savePost();
 		} );
-
-		await page.goto( 'wp-admin/post.php?post=' + postId + '&action=edit' );
-		await expect( callout ).toHaveText( message );
-		await expect( canvas.locator( details ) ).toHaveCount( 2 );
-
-		const plainPageId = await page.evaluate( async ( postTitle ) => {
-			const post = await window.wp.apiFetch( {
-				path: '/wp/v2/pages',
-				method: 'POST',
-				data: { title: postTitle, status: 'publish' },
-			} );
-			return post.id;
-		}, title + ' plain page' );
-		postIds.push( plainPageId );
 
 		const visitor = await browser.newPage( { baseURL } );
 		try {
@@ -101,75 +74,20 @@ test( 'authors in Gutenberg and loads the disclosure script only where used', as
 				visitor.getByRole( 'heading', { name: title, exact: true } )
 			).toBeVisible();
 			await expect(
-				visitor.locator( '.wp-block-qelvo-callout__message' )
-			).toHaveText( message );
+				visitor.getByRole( 'heading', { name: 'Explore the site' } )
+			).toBeVisible();
 			await expect(
 				visitor.getByRole( 'link', { name: 'Visit the homepage' } )
 			).toBeVisible();
-			await expect( visitor.locator( disclosureScript ) ).toHaveCount(
-				1
-			);
-
-			const summaries = visitor.locator( details + ' > summary' );
-			await expect( summaries ).toHaveCount( 2 );
-			const expand = visitor.getByRole( 'button', {
-				name: 'Expand all details',
-			} );
-			const collapse = visitor.getByRole( 'button', {
-				name: 'Collapse all details',
-			} );
-			await expand.click();
-			await expect( visitor.locator( details + '[open]' ) ).toHaveCount(
-				2
-			);
-			await summaries.first().click();
-			await expect( expand ).toBeVisible();
-			await expand.click();
-			await collapse.click();
-			await expect( visitor.locator( details + '[open]' ) ).toHaveCount(
-				0
-			);
-
-			await visitor.goto( '?page_id=' + plainPageId );
-			await expect(
-				visitor.getByRole( 'heading', { name: title + ' plain page' } )
-			).toBeVisible();
-			await expect( visitor.locator( disclosureScript ) ).toHaveCount(
-				0
-			);
 		} finally {
 			await visitor.close();
 		}
-
-		const withoutJavaScript = await browser.newPage( {
-			baseURL,
-			javaScriptEnabled: false,
-		} );
-		try {
-			await withoutJavaScript.goto( '?page_id=' + postId );
-			await withoutJavaScript
-				.locator( details + ' > summary' )
-				.first()
-				.click();
-			await expect(
-				withoutJavaScript.locator( details + '[open]' )
-			).toHaveCount( 1 );
-			await expect(
-				withoutJavaScript.getByRole( 'button', {
-					name: 'Expand all details',
-				} )
-			).toHaveCount( 0 );
-		} finally {
-			await withoutJavaScript.close();
-		}
 	} finally {
-		await page.evaluate( async ( ids ) => {
-			for ( const id of ids ) {
-				await window.wp.apiFetch( {
-					path: '/wp/v2/pages/' + id + '?force=true',
-					method: 'DELETE',
-				} );
-			}
-		}, postIds );
+		await page.evaluate( async ( id ) => {
+			await window.wp.apiFetch( {
+				path: '/wp/v2/pages/' + id + '?force=true',
+				method: 'DELETE',
+			} );
+		}, postId );
 	}
 } );

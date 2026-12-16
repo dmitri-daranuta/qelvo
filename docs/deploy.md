@@ -15,3 +15,7 @@ composer install --no-dev --optimize-autoloader
 
 `--no-dev` leaves the development tools out. Without libraries the theme
 needs no `vendor/` folder.
+
+When a site used the Callout or Disclosure Group blocks from an earlier Qelvo
+release, deploy and activate the plugin that now registers them before this
+theme; see [Coming from an earlier Qelvo release](patterns.md#coming-from-an-earlier-qelvo-release).

@@ -2,10 +2,8 @@
 
 ## JavaScript and CSS checks
 
-`npm run typecheck`, `npm run lint:js`, and `npm run lint:css` check the
-source. `npm run format` applies WordPress JavaScript and JSON formatting.
-Types come from the `@wordpress/*` packages themselves; WordPress provides
-those packages at runtime, so the build does not bundle them.
+`npm run lint:css` checks every `.scss` file under `src/`. `npm run format`
+applies WordPress formatting to `package.json` and `theme.json`.
 
 `.editorconfig` sets tabs, LF line endings and final newlines for editors.
 
@@ -25,7 +23,7 @@ overrides them.
 ## Unit tests
 
 Unit tests are optional. [`tests/php/`](../tests/php/) holds a PHPUnit setup
-and an example test for `Qelvo\Blocks\Exclusions`. Tests run without
+and an example test for `Qelvo\Core\Assets`. Tests run without
 WordPress: they replace the WordPress functions a class calls with
 [Brain Monkey](https://giuseppe-mazzapica.gitbook.io/brain-monkey). Test
 classes live in the `Qelvo\Tests` namespace, one `*Test.php` file per class
@@ -48,7 +46,7 @@ to a pull request cancels its older run.
 
 | Job | What it runs |
 | --- | --- |
-| `assets` | `npm ci`, build, typecheck, JS and CSS lint. |
+| `assets` | `npm ci`, build and CSS lint. |
 | `php` | On PHP 8.3 and 8.4: `composer validate`, `composer install` and `php -l` on every theme PHP file, and the unit tests when `tests/php/` exists. PHPCS runs once, on 8.3; `PHPCompatibilityWP` with `testVersion 8.3-` already checks every newer version. |
 | `e2e` | After `assets` passes: the [browser tests](#browser-tests) on wp-env, once with WordPress 6.8 and PHP 8.3 (the minimum supported) and once with the latest WordPress and PHP 8.4. Traces and screenshots are uploaded as an artifact when a run fails. |
 
@@ -100,16 +98,8 @@ PLAYWRIGHT_BROWSERS_PATH=0 npm run test:smoke
 
 ### What they check
 
-- `gutenberg.spec.cjs` inserts the theme pattern, edits a Callout in the
-  Gutenberg iframe, reloads the editor, and checks the published page as a
-  visitor. It also checks that the Disclosure Group works, that its script is
-  absent on a page without the block, and that individual Details work with
-  JavaScript disabled.
-- `exclusions.spec.cjs` checks that every block in `config/blocks.php` is
-  missing from the inserter and the paragraph "Transform to" menu but still
-  loads as valid in the editor, that the listed variations are gone, and that
-  Paragraph and the YouTube embed are still offered. It is skipped when the
-  list is empty.
+- `gutenberg.spec.cjs` inserts the theme pattern in Gutenberg, publishes the
+  page, and checks its heading and link as a visitor.
 - `alignment.spec.cjs` checks the widths and positions of a paragraph, a wide
   Group and a full Group at a 1440px viewport, the site title's alignment with
   the content column, and the post width on a search listing.
@@ -121,16 +111,14 @@ PLAYWRIGHT_BROWSERS_PATH=0 npm run test:smoke
 - `tokens.spec.cjs` checks that the page uses the theme's color, spacing and
   font-size presets for the background, text, links and buttons, and that the
   editor offers only the theme's presets.
-- `accessibility.spec.cjs` scans the content page (Callout, Disclosure Group
-  and the theme pattern), a post with comments open, the blog index on the
+- `accessibility.spec.cjs` scans the content page (the theme pattern and a
+  paragraph link), a post with comments open, the blog index on the
   front page, a static front page, a posts page, search results, an empty
   search and a 404 with axe-core (WCAG 2.0, 2.1 and 2.2 A and AA rules) and
   expects no violations; a failure lists each rule, its impact, the elements
   and a help link. It also checks with the keyboard that the first Tab
   focuses a visible skip link and Enter moves focus to `<main>`, that every
-  focused link and button shows an outline or shadow, and that the Disclosure
-  Group button is reachable with Tab and toggles all details with Enter and
-  Space.
+  focused link and button shows an outline or shadow.
 
 ## Accessibility
 
@@ -142,5 +130,5 @@ they apply:
 - the skip link in [Style ownership](theme.md#style-ownership)
 
 `accessibility.spec.cjs` and `basics.spec.cjs` check them on every CI run.
-When you add a block or a template, add a page that shows it to
+When you add a pattern or a template, add a page that shows it to
 `accessibility.spec.cjs`.

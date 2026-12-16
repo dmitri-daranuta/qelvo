@@ -1,6 +1,5 @@
 /**
- * Extends the @wordpress/scripts webpack config with the global SCSS entries
- * and the editor script that hides blocks (src/editor/exclusions.ts).
+ * Extends the @wordpress/scripts webpack config with the global SCSS entries.
  */
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 const RemoveEmptyScriptsPlugin = require( 'webpack-remove-empty-scripts' );
@@ -24,7 +23,6 @@ function withGlobalStyles( config ) {
 				...entries,
 				'styles/main': './src/styles/main.scss',
 				'styles/editor': './src/styles/editor.scss',
-				'editor/exclusions': './src/editor/exclusions.ts',
 			};
 		},
 		plugins: [

@@ -22,14 +22,6 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
-    ignore:
-      # TypeScript 7 is the new native compiler and needs its own migration.
-      - dependency-name: typescript
-        update-types: ["version-update:semver-major"]
-      # Must match the React shipped by the minimum supported WordPress
-      # (React 18 in WordPress 6.8).
-      - dependency-name: "@types/react"
-        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: composer
     directory: /

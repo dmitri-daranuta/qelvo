@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T15:57:46+00:00\n"
+"POT-Creation-Date: 2026-12-16T12:05:09+00:00\n"
 "Project-Id-Version: Qelvo 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/qelvo\n"
 "X-Domain: qelvo\n"
@@ -21,7 +21,7 @@ msgstr ""
 
 #. Description of the theme
 #: style.css:3
-msgid "A classic starter theme."
+msgid "A block starter theme."
 msgstr ""
 
 #. Author of the theme
@@ -34,50 +34,77 @@ msgstr ""
 msgid "https://github.com/dmitri-daranuta"
 msgstr ""
 
-#: 404.php:11
-msgid "Page not found"
+#: inc/core/class-templates.php:49
+msgid "Posts page title"
 msgstr ""
 
-#: 404.php:12
-msgid "The page you are looking for does not exist. Try a search instead."
+#: patterns/footer.php:3
+msgctxt "Pattern title"
+msgid "Footer"
 msgstr ""
 
-#. translators: %s: number of comments.
-#: comments.php:20
-#, php-format
-msgid "%s comment"
-msgid_plural "%s comments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: comments.php:41
-msgid "Comments are closed."
-msgstr ""
-
-#: footer.php:12
-#: inc/core/class-setup.php:52
-msgid "Footer menu"
+#: patterns/footer.php:6
+msgctxt "Pattern description"
+msgid "Copyright line, used by parts/footer.html."
 msgstr ""
 
 #. translators: 1: current year, 2: site name.
-#: footer.php:31
+#: patterns/footer.php:23
 #, php-format
 msgid "© %1$s %2$s"
 msgstr ""
 
-#: header.php:23
-msgid "Skip to content"
+#: patterns/header.php:3
+msgctxt "Pattern title"
+msgid "Header"
 msgstr ""
 
-#: header.php:34
-#: inc/core/class-setup.php:51
+#: patterns/header.php:6
+msgctxt "Pattern description"
+msgid "Site title and the primary navigation, used by parts/header.html."
+msgstr ""
+
+#: patterns/header.php:23
 msgid "Primary menu"
 msgstr ""
 
-#. translators: %s: search query.
-#: index.php:26
-#, php-format
-msgid "Search results for “%s”"
+#: patterns/hidden-404.php:3
+msgctxt "Pattern title"
+msgid "Page not found"
+msgstr ""
+
+#: patterns/hidden-404.php:6
+msgctxt "Pattern description"
+msgid "Heading, message and search form, used by templates/404.html."
+msgstr ""
+
+#: patterns/hidden-404.php:13
+msgid "Page not found"
+msgstr ""
+
+#: patterns/hidden-404.php:17
+msgid "The page you are looking for does not exist. Try a search instead."
+msgstr ""
+
+#: patterns/hidden-404.php:22
+#: patterns/hidden-404.php:23
+#: patterns/hidden-no-results.php:18
+#: patterns/hidden-no-results.php:19
+msgid "Search"
+msgstr ""
+
+#: patterns/hidden-no-results.php:3
+msgctxt "Pattern title"
+msgid "No results"
+msgstr ""
+
+#: patterns/hidden-no-results.php:6
+msgctxt "Pattern description"
+msgid "Message and search form for a listing with no posts, used by templates/index.html."
+msgstr ""
+
+#: patterns/hidden-no-results.php:13
+msgid "Nothing found. Try a search with different words."
 msgstr ""
 
 #: patterns/intro-with-action.php:3
@@ -100,14 +127,6 @@ msgstr ""
 
 #: patterns/intro-with-action.php:25
 msgid "Visit the homepage"
-msgstr ""
-
-#: template-parts/content-none.php:11
-msgid "Nothing matched your search. Try different words."
-msgstr ""
-
-#: template-parts/content-none.php:14
-msgid "Nothing found."
 msgstr ""
 
 #: theme.json
@@ -208,4 +227,14 @@ msgstr ""
 #: theme.json
 msgctxt "Font size name"
 msgid "2X large"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Header"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Footer"
 msgstr ""

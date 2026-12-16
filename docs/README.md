@@ -7,8 +7,8 @@ creating a new theme from Qelvo.
 | --- | --- |
 | [Getting started](getting-started.md) | Create a theme from Qelvo, rename it, build it and activate it. |
 | [Architecture](architecture.md) | See how source files become `build/` and how PHP loads them, add a PHP class, or use a Composer library. |
-| [Patterns and blocks](patterns.md) | Add a pattern, find where custom blocks go, or hide blocks from editors. |
-| [Theme](theme.md) | Change templates, global styles, design tokens or content widths. |
+| [Patterns and blocks](patterns.md) | Add a pattern, find where custom blocks go, hide blocks from editors, or move a site from an earlier Qelvo release. |
+| [Theme](theme.md) | Change templates, template parts, menus, global styles, design tokens or content widths. |
 | [Quality](quality.md) | Run the linters, unit tests and browser tests, or see what CI checks. |
 | [Translations](translations.md) | Update `qelvo.pot` and ship translation files. |
 | [Deploy](deploy.md) | Get a theme built from Qelvo onto a server. |

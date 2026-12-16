@@ -1,6 +1,6 @@
 # Getting started
 
-Qelvo is a standalone classic WordPress starter theme. It requires WordPress
+Qelvo is a standalone WordPress block starter theme. It requires WordPress
 6.8+ and PHP 8.3+. Custom blocks go in a plugin, such as one made from
 [Qelvo Blocks](https://github.com/dmitri-daranuta/qelvo-blocks); see
 [Patterns and blocks](patterns.md).
@@ -27,7 +27,9 @@ offering a wordpress.org theme with the same folder name as an update that
 would overwrite yours.
 
 Nothing else needs renaming: PHP code lives in the `Qelvo` namespace, patterns
-use the `qelvo/` prefix, and strings use the `qelvo` text domain.
+use the `qelvo/` prefix, and strings use the `qelvo` text domain. Templates
+and parts are stored per theme folder, so a renamed folder starts with the
+theme's files, not with copies saved in the Site Editor for another folder.
 
 ## Build and activate
 
@@ -42,7 +44,9 @@ npm run build
 ```
 
 Activate Qelvo under Appearance → Themes on a development site. Insert the
-Intro with action pattern in Gutenberg and preview the page.
+Intro with action pattern in Gutenberg and preview the page, then open
+Appearance → Editor to see the templates and build the header menu under
+Navigation.
 
 `npm run dev` rebuilds on every change. `build/` is generated and ignored by
 Git; [Deploy](deploy.md) explains how to get it onto a server.

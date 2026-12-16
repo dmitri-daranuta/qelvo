@@ -23,7 +23,7 @@ overrides them.
 ## Unit tests
 
 Unit tests are optional. [`tests/php/`](../tests/php/) holds a PHPUnit setup
-and an example test for `Qelvo\Core\Assets`. Tests run without
+and tests for `Qelvo\Core\Assets` and `Qelvo\Core\Templates`. Tests run without
 WordPress: they replace the WordPress functions a class calls with
 [Brain Monkey](https://giuseppe-mazzapica.gitbook.io/brain-monkey). Test
 classes live in the `Qelvo\Tests` namespace, one `*Test.php` file per class
@@ -54,13 +54,16 @@ to a pull request cancels its older run.
 
 The Playwright tests in [`tests/browser/`](../tests/browser/) run against a
 real WordPress site as an administrator and as a visitor. They create the
-pages, posts and menus they need through the REST API, delete them
+pages, posts and navigation menus they need through the REST API, delete them
 afterwards, and run one at a time.
 
 ### With wp-env
 
 `@wordpress/env` starts WordPress in Docker with Qelvo mapped to
-`wp-content/themes/qelvo` and activated (`.wp-env.json`). With Docker running,
+`wp-content/themes/qelvo` and activated (`.wp-env.json`). It sets
+`WP_DEVELOPMENT_MODE` to `theme`, so WordPress reads `theme.json` and the
+pattern files on every request instead of caching them, and new patterns
+show up without a cache flush. With Docker running,
 from the theme directory:
 
 ```sh
@@ -103,11 +106,15 @@ PLAYWRIGHT_BROWSERS_PATH=0 npm run test:smoke
 - `alignment.spec.cjs` checks the widths and positions of a paragraph, a wide
   Group and a full Group at a 1440px viewport, the site title's alignment with
   the content column, and the post width on a search listing.
-- `basics.spec.cjs` assigns a menu to `primary` and checks the labelled header
-  `<nav>`, then removes it and checks that no `<nav>` is printed. It also
-  checks the 404 view, an empty search, the comment form on a post with
-  comments open, and that every page has exactly one `<h1>`, `<main>`, banner
-  and content info landmark.
+- `basics.spec.cjs` publishes a navigation menu and checks it in the labelled
+  header `<nav>`. It also checks the 404 view, an empty search, the comment
+  form on a post with comments open, a category archive, and that every page
+  has exactly one `<h1>`, `<main>`, banner and content info landmark.
+- `templates.spec.cjs` parses every template, part and theme pattern in the
+  editor and expects valid blocks, so markup the Site Editor would flag as
+  invalid fails the test. It also fails when the site has a template or part
+  saved in the database, because the test would then check that copy instead
+  of the file.
 - `tokens.spec.cjs` checks that the page uses the theme's color, spacing and
   font-size presets for the background, text, links and buttons, and that the
   editor offers only the theme's presets.
@@ -117,8 +124,9 @@ PLAYWRIGHT_BROWSERS_PATH=0 npm run test:smoke
   search and a 404 with axe-core (WCAG 2.0, 2.1 and 2.2 A and AA rules) and
   expects no violations; a failure lists each rule, its impact, the elements
   and a help link. It also checks with the keyboard that the first Tab
-  focuses a visible skip link and Enter moves focus to `<main>`, that every
-  focused link and button shows an outline or shadow.
+  focuses a visible skip link and that the next Tab after Enter lands inside
+  `<main>`, and that every focused link and button shows an outline or
+  shadow.
 
 ## Accessibility
 
@@ -127,7 +135,7 @@ they apply:
 
 - color contrast pairs and focus outlines in [Design tokens](theme.md#design-tokens)
 - one `<h1>` per page in [Headings](theme.md#headings)
-- the skip link in [Style ownership](theme.md#style-ownership)
+- the skip link in [Skip link](theme.md#skip-link)
 
 `accessibility.spec.cjs` and `basics.spec.cjs` check them on every CI run.
 When you add a pattern or a template, add a page that shows it to

@@ -8,6 +8,10 @@ It composes the core Group, Heading, Paragraph, and Buttons blocks so editors
 can change the copy and link with the usual block controls. A new pattern is
 a new file in `patterns/`.
 
+The other files in `patterns/` set `Inserter: no`: they hold the text of the
+templates and parts, which `.html` files cannot translate
+([Text in templates](theme.md#text-in-templates)).
+
 Patterns belong to the theme because they are layout: inserting one copies
 plain block markup into the post, so the content stays when the site changes
 theme. Build patterns from core blocks only, so the theme works on its own.
@@ -43,7 +47,23 @@ Without the plugin the filter never runs, and the theme still works.
 
 ## Coming from an earlier Qelvo release
 
-Earlier releases shipped Callout and Disclosure Group in the theme, and hid
+### From the classic theme
+
+Earlier releases were a classic theme. Content is unaffected, but some site
+settings don't carry over to the block theme:
+
+- **Menus.** The `primary` and `footer` menu locations are gone. Open the
+  header's Navigation block in the Site Editor and choose the old menu under
+  Classic menus to import it; the import creates a navigation menu that the
+  header then shows. The footer no longer has a menu; add a Navigation block
+  to the footer part if the site needs one.
+- **Logo.** The header shows the site title only. Add a Site Logo block to
+  the header part and pick the logo in it; the block uses the same logo
+  setting as the classic theme, so a logo set before shows up.
+
+### Blocks moved to Qelvo Blocks
+
+Earlier releases also shipped Callout and Disclosure Group in the theme, and hid
 blocks listed in `config/blocks.php`. Qelvo Blocks registers the same blocks
 under the same names, so saved content keeps rendering. On a site that uses
 them:

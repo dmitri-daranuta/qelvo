@@ -5,6 +5,9 @@
 	"mappings": {
 		"wp-content/themes/qelvo": "."
 	},
+	"config": {
+		"WP_DEVELOPMENT_MODE": "theme"
+	},
 	"lifecycleScripts": {
 		"afterStart": "wp-env run cli wp theme activate qelvo",
 		"afterReset": "wp-env run cli wp theme activate qelvo"

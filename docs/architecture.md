@@ -17,6 +17,13 @@ would otherwise emit for them. The default config also looks for a
 `No entry file discovered in the "src" directory.` and carries on. Add that
 file if the theme ever needs a script.
 
+## Templates
+
+The page markup is block markup, not PHP: templates in `templates/`, template
+parts in `parts/`, and patterns in `patterns/` for anything with translatable
+text. WordPress reads them directly; nothing is built.
+[Theme](theme.md#templates) describes each file.
+
 ## PHP structure
 
 [`functions.php`](../functions.php) loads [`inc/autoload.php`](../inc/autoload.php),
@@ -25,8 +32,9 @@ class's `register()` method, which adds its hooks:
 
 | Class | File | Purpose |
 | --- | --- | --- |
-| `Qelvo\Core\Setup` | [`inc/core/class-setup.php`](../inc/core/class-setup.php) | Translations, theme supports (feed links, post thumbnails, custom logo, HTML5 markup), the `primary` and `footer` menu locations, and the editor stylesheet. |
+| `Qelvo\Core\Setup` | [`inc/core/class-setup.php`](../inc/core/class-setup.php) | Translations, core block styles (`wp-block-styles`) and the editor stylesheet. Core turns on the other theme supports for block themes. |
 | `Qelvo\Core\Assets` | [`inc/core/class-assets.php`](../inc/core/class-assets.php) | Enqueues the compiled global stylesheet, `build/styles/main.css`. |
+| `Qelvo\Core\Templates` | [`inc/core/class-templates.php`](../inc/core/class-templates.php) | What the block templates cannot do in markup: the site title as the `<h1>` on the front page that lists posts, the posts page title, and page links for paginated posts ([Headings](theme.md#headings)). |
 
 The autoloader maps the namespace after `Qelvo\` to a folder under `inc/` and
 the class name to a `class-*.php` file, in lower case with underscores turned
